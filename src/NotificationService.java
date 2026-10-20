@@ -1,4 +1,3 @@
-public interface NotificationService {
-
-    void sendNotification(String message);
+public class NotificationService {
+    
 }

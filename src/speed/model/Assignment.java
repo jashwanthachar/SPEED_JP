@@ -1,3 +1,7 @@
+package speed.model;
+
+import speed.exception.InvalidTaskException;
+
 public class Assignment extends Task {
 
     public Assignment(String title) throws InvalidTaskException {
@@ -13,3 +17,4 @@ public class Assignment extends Task {
         return "HIGH";
     }
 }
+

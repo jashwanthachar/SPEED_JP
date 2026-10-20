@@ -1,3 +1,5 @@
+package speed.model;
+
 public class Mentor extends User {
 
     private String specialization;

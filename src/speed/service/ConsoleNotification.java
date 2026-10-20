@@ -1,3 +1,5 @@
+package speed.service;
+
 public class ConsoleNotification implements NotificationService {
 
     @Override

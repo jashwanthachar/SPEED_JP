@@ -1,3 +1,8 @@
+package speed.repository;
+
+import speed.model.Student;
+
+
 import java.util.HashMap;
 import java.util.Map;
 

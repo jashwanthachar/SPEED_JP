@@ -1,3 +1,5 @@
+package speed.model;
+
 public class User {
 
     private String name;

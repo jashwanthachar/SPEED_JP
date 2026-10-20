@@ -1,3 +1,8 @@
+package speed.model;
+
+import speed.service.ProgressCalculator;
+
+
 public class StudentProgress implements ProgressCalculator {
 
     private int completedTasks;

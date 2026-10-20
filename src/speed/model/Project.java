@@ -1,3 +1,5 @@
+package speed.model;
+
 public class Project {
 
     private String name;
@@ -33,6 +35,8 @@ public class Project {
     public void completeProject() {
         completed = true;
     }
+
+    public double getProgressPercentage() { return completed ? 100.0 : 0.0; }
 
     public String getProjectStatus() {
         if (completed) {

@@ -1,3 +1,5 @@
+package speed.util;
+
 import java.util.HashSet;
 import java.util.Set;
 

@@ -1,3 +1,8 @@
+package speed.model;
+
+import speed.exception.InvalidStudentException;
+
+
 public class Student extends User {
 
     private String course;

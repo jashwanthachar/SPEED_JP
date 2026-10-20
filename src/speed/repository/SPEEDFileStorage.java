@@ -1,3 +1,11 @@
+package speed.repository;
+
+import speed.exception.InvalidMarksException;
+import speed.exception.InvalidStudentException;
+import speed.exception.InvalidTaskException;
+import speed.model.*;
+
+
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
@@ -29,7 +37,7 @@ public class SPEEDFileStorage {
             writer.write("\n===== SUBJECTS =====\n");
             for (Subject subject : data.getSubjects()) {
                 writer.write(subject.getName() + " | " + subject.getCode() + " | " +
-                        subject.getCredits() + "\n");
+                        subject.getCredits() + " | " + subject.getCompletedTopics() + " | " + subject.getTotalTopics() + "\n");
             }
 
             writer.write("\n===== TASKS =====\n");
@@ -37,6 +45,12 @@ public class SPEEDFileStorage {
                 writer.write(task.getTitle() + " | " + task.isCompleted() + "\n");
             }
 
+            writer.write("\n===== PROJECTS =====\n");
+            for (Project project : data.getProjects()) writer.write(project.getName() + " | " + project.getDescription() + " | " + project.isCompleted() + "\n");
+            writer.write("\n===== ASSESSMENTS =====\n");
+            for (Assessment assessment : data.getAssessments()) writer.write(assessment.getName() + " | " + assessment.getMarks() + " | " + assessment.getMaxMarks() + "\n");
+            writer.write("\n===== GOALS =====\n");
+            for (Goal goal : data.getGoals()) writer.write(goal.getTitle() + " | " + goal.isCompleted() + "\n");
             writer.write("\n===== PROGRESS =====\n");
             writer.write("Progress: " + progress + "%\n");
             System.out.println("SPEED data saved successfully.");
@@ -69,8 +83,10 @@ public class SPEEDFileStorage {
                         }
                         break;
                     case "===== SUBJECTS =====":
-                        if (fields.length == 3) {
-                            data.addSubject(new Subject(fields[0], fields[1], Integer.parseInt(fields[2])));
+                        if (fields.length >= 3) {
+                            Subject subject = new Subject(fields[0], fields[1], Integer.parseInt(fields[2]));
+                            if (fields.length >= 5) subject.setTopicProgress(Integer.parseInt(fields[3]), Integer.parseInt(fields[4]));
+                            data.addSubject(subject);
                         }
                         break;
                     case "===== TASKS =====":
@@ -80,13 +96,34 @@ public class SPEEDFileStorage {
                             data.addTask(task);
                         }
                         break;
+                    case "===== PROJECTS =====":
+                        if (fields.length >= 3) {
+                            Project project = new Project(fields[0], fields[1]);
+                            if (Boolean.parseBoolean(fields[2])) project.completeProject();
+                            data.addProject(project);
+                        }
+                        break;
+                    case "===== ASSESSMENTS =====":
+                        if (fields.length == 3) {
+                            Assessment assessment = new Assessment(fields[0], Integer.parseInt(fields[2]));
+                            assessment.setMarks(Integer.parseInt(fields[1]));
+                            data.addAssessment(assessment);
+                        }
+                        break;
+                    case "===== GOALS =====":
+                        if (fields.length >= 2) {
+                            Goal goal = new Goal(fields[0]);
+                            if (Boolean.parseBoolean(fields[1])) goal.complete();
+                            data.addGoal(goal);
+                        }
+                        break;
                     case "===== PROGRESS =====":
                         break;
                     default:
                         break;
                 }
             }
-        } catch (IOException | NumberFormatException | InvalidStudentException | InvalidTaskException e) {
+        } catch (IOException | NumberFormatException | InvalidStudentException | InvalidTaskException | InvalidMarksException e) {
             System.out.println("Error loading saved data: " + e.getMessage());
         }
         return data;

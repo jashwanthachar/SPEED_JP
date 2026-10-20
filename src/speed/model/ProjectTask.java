@@ -1,3 +1,7 @@
+package speed.model;
+
+import speed.exception.InvalidTaskException;
+
 public class ProjectTask extends Task {
 
     public ProjectTask(String title) throws InvalidTaskException {
@@ -13,3 +17,4 @@ public class ProjectTask extends Task {
         return "LOW";
     }
 }
+

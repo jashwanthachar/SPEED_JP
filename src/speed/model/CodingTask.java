@@ -1,3 +1,7 @@
+package speed.model;
+
+import speed.exception.InvalidTaskException;
+
 public class CodingTask extends Task {
 
     public CodingTask(String title) throws InvalidTaskException {
@@ -13,3 +17,4 @@ public class CodingTask extends Task {
         return "MEDIUM";
     }
 }
+

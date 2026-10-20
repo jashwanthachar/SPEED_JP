@@ -1,0 +1,17 @@
+===== STUDENTS =====
+Jashwanth | jash@speed.com | CSE | 2
+
+===== SUBJECTS =====
+Data Structures | DSA | 3 | 0 | 0
+
+===== TASKS =====
+Complete Java OOP | true
+
+===== PROJECTS =====
+
+===== ASSESSMENTS =====
+
+===== GOALS =====
+
+===== PROGRESS =====
+Progress: 50.0%

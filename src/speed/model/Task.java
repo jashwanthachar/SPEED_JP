@@ -1,3 +1,8 @@
+package speed.model;
+
+import speed.exception.InvalidTaskException;
+
+
 public class Task {
 
     private String title;

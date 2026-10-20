@@ -1,3 +1,8 @@
+package speed.model;
+
+import speed.exception.InvalidMarksException;
+
+
 public class Assessment {
 
     private String name;

@@ -1,3 +1,8 @@
+package speed.model;
+
+import speed.service.RecommendationEngine;
+
+
 public class StudyRecommendation implements RecommendationEngine {
 
     private double progress;
