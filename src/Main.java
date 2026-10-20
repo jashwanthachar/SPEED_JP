@@ -2,6 +2,20 @@ public class Main {
 
     public static void main(String[] args) throws Exception {
 
+        SPEEDFileStorage storage = new SPEEDFileStorage();
+
+        // Load saved data before creating demo/default objects.
+        if (storage.hasSavedData()) {
+            SPEEDData savedData = storage.loadData();
+            System.out.println("Loaded saved SPEED data.");
+            System.out.println("Students: " + savedData.getStudents().size());
+            System.out.println("Subjects: " + savedData.getSubjects().size());
+            System.out.println("Tasks: " + savedData.getTasks().size());
+            System.out.println("Progress: " + storage.loadProgress() + "%");
+            storage.displaySavedData();
+            return;
+        }
+
         // Creating Student objects
         Student student1 = new Student(
                 "Jashwanth",
@@ -225,7 +239,20 @@ try {
 } catch (InvalidStudentException e) {
     System.out.println("Caught student error: " + e.getMessage());
 }
+
+        // Day 9: File Handling
+        System.out.println("\n===== DAY 9: FILE HANDLING =====");
+
+        StudentProgress fileProgress = new StudentProgress(7, 10);
+
+        storage.saveData(speedData, fileProgress.calculateProgress());
+
+        storage.displaySavedData();
+
     }
     
 }
+
+
+
 
