@@ -2,15 +2,24 @@ package speed.model;
 
 public class Project {
 
+    private long projectId;
     private String name;
     private String description;
     private boolean completed;
 
     public Project(String name, String description) {
+        this(0, name, description, false);
+    }
+
+    public Project(long projectId, String name, String description, boolean completed) {
+        this.projectId = projectId;
         this.name = name;
         this.description = description;
-        this.completed = false;
+        this.completed = completed;
     }
+
+    public long getProjectId() { return projectId; }
+    public void setProjectId(long projectId) { this.projectId = projectId; }
 
     public String getName() {
         return name;
@@ -35,6 +44,8 @@ public class Project {
     public void completeProject() {
         completed = true;
     }
+
+    public void setCompleted(boolean completed) { this.completed = completed; }
 
     public double getProgressPercentage() { return completed ? 100.0 : 0.0; }
 

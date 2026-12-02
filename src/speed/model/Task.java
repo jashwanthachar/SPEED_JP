@@ -5,13 +5,23 @@ import speed.exception.InvalidTaskException;
 
 public class Task {
 
+    private long taskId;
     private String title;
     private boolean completed;
 
     public Task(String title) throws InvalidTaskException {
-        setTitle(title);
-        this.completed = false;
+        this(0, title, false);
     }
+
+    public Task(long taskId, String title, boolean completed) throws InvalidTaskException {
+        this.taskId = taskId;
+        setTitle(title);
+        this.completed = completed;
+    }
+
+    public long getTaskId() { return taskId; }
+
+    public void setTaskId(long taskId) { this.taskId = taskId; }
 
     public String getTitle() {
         return title;
@@ -19,6 +29,10 @@ public class Task {
 
     public boolean isCompleted() {
         return completed;
+    }
+
+    public void setCompleted(boolean completed) {
+        this.completed = completed;
     }
 
     public void setTitle(String title) throws InvalidTaskException {

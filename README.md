@@ -19,8 +19,32 @@ From the project folder:
 
 ```bash
 javac -d bin src/speed/*/*.java
-java -cp bin speed.app.Main
+java -cp "bin;lib/mysql-connector-j-26.10.0.jar" speed.app.Main
 ```
+
+## MySQL student persistence
+
+The JDBC repository uses `jdbc:mysql://localhost:3306/speed_db` and expects the
+`students` table to contain `student_id`, `name`, `email`, `branch`, and
+`academic_year` columns. Configure credentials in the environment; do not put
+them in source code:
+
+```powershell
+$env:SPEED_DB_USER = "your_mysql_username"
+$env:SPEED_DB_PASSWORD = "your_mysql_password"
+```
+
+On macOS/Linux, use `export SPEED_DB_USER=...` and
+`export SPEED_DB_PASSWORD=...` in the shell that runs Java.
+
+The connection and insert/read smoke test is opt-in and creates then deletes a
+temporary student row:
+
+```bash
+java -cp "bin;lib/mysql-connector-j-26.10.0.jar" speed.app.DatabaseConnectionTest
+```
+
+On macOS/Linux, replace the classpath semicolon with a colon.
 
 The application saves data in `data/speed-data.txt` when records change and when you exit.
 

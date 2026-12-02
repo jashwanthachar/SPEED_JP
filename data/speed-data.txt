@@ -1,5 +1,4 @@
 ===== STUDENTS =====
-Jashwanth | jash@speed.com | CSE | 2
 
 ===== SUBJECTS =====
 Data Structures | DSA | 3 | 0 | 0

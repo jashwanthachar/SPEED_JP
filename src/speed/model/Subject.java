@@ -2,6 +2,7 @@ package speed.model;
 
 public class Subject {
 
+    private long subjectId;
     private String name;
     private String code;
     private int credits;
@@ -9,12 +10,21 @@ public class Subject {
     private int totalTopics;
 
     public Subject(String name, String code, int credits) {
+        this(0, name, code, credits);
+    }
+
+    public Subject(long subjectId, String name, String code, int credits) {
+        this.subjectId = subjectId;
         this.name = name;
         this.code = code;
         this.credits = credits;
         this.completedTopics = 0;
         this.totalTopics = 0;
     }
+
+    public long getSubjectId() { return subjectId; }
+
+    public void setSubjectId(long subjectId) { this.subjectId = subjectId; }
 
     public String getName() {
         return name;
