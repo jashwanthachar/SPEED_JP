@@ -7,6 +7,8 @@ import speed.exception.InvalidTaskException;
 import speed.model.Assessment;
 import speed.model.Goal;
 import speed.model.Project;
+import speed.model.Role;
+import speed.model.Session;
 import speed.model.SPEEDData;
 import speed.model.Student;
 import speed.model.StudyRecommendation;
@@ -20,6 +22,7 @@ import speed.service.TaskService;
 import speed.service.ProjectService;
 import speed.service.AssessmentService;
 import speed.service.GoalService;
+import speed.service.AuthenticationService;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -36,6 +39,7 @@ public class Main {
     private static final ProjectService PROJECTS = new ProjectService();
     private static final AssessmentService ASSESSMENTS = new AssessmentService();
     private static final GoalService GOALS = new GoalService();
+    private static final AuthenticationService AUTH = new AuthenticationService();
     private static final List<Subject> LEGACY_SUBJECTS = new ArrayList<>();
     private static final List<Task> LEGACY_TASKS = new ArrayList<>();
     private static final List<Project> LEGACY_PROJECTS = new ArrayList<>();
@@ -48,6 +52,15 @@ public class Main {
     private static boolean legacyGoalsImported;
 
     public static void main(String[] args) {
+        final Session session;
+        try {
+            AUTH.initialize();
+            session = authenticate();
+            if (session == null) return;
+        } catch (SQLException | IllegalArgumentException e) {
+            System.out.println("Authentication unavailable: " + e.getMessage());
+            return;
+        }
         SPEEDData data = STORAGE.loadData();
         LEGACY_SUBJECTS.addAll(data.getSubjects());
         LEGACY_TASKS.addAll(data.getTasks());
@@ -61,25 +74,88 @@ public class Main {
             System.out.println("Unable to load students from the database: " + e.getMessage());
             return;
         }
-        System.out.println("S.P.E.E.D. Console Application");
+        System.out.println("S.P.E.E.D. Console Application | " + session.getRole() + " | " + session.getEmail());
         if (STORAGE.hasSavedData()) System.out.println("Loaded saved data.");
         boolean running = true;
         while (running) {
-            System.out.println("\n===== SPEED =====\n1. Student Profile\n2. Subjects\n3. Tasks\n4. Projects\n5. Assessments\n6. Progress\n7. Goals\n8. Reports\n9. Recommendations\n0. Exit");
+            printMenu(session);
             switch (readInt("Choose an option: ")) {
-                case 1: manageStudents(); break;
-                case 2: manageSubjects(data); break;
-                case 3: manageTasks(data); break;
-                case 4: manageProjects(data); break;
-                case 5: manageAssessments(data); break;
-                case 6: showProgress(data); break;
-                case 7: manageGoals(data); break;
-                case 8: showReport(data); break;
-                case 9: showRecommendations(data); break;
+                case 1: if (session.getRole() != Role.STUDENT) manageStudents(); else showStudentProfile(session); break;
+                case 2: manageSubjects(data, session); break;
+                case 3: manageTasks(data, session); break;
+                case 4: manageProjects(data, session); break;
+                case 5: manageAssessments(data, session); break;
+                case 6: showProgress(data, session); break;
+                case 7: manageGoals(data, session); break;
+                case 8: if (session.getRole() != Role.STUDENT) showReport(data); else showStudentProgress(data, session); break;
+                case 9: showRecommendations(data, session); break;
                 case 0: save(data); System.out.println("Saved. Goodbye!"); running = false; break;
                 default: System.out.println("Choose a number from 0 to 9.");
             }
         }
+    }
+
+    private static Session authenticate() throws SQLException {
+        while (true) {
+            System.out.println("\n1. Login\n2. Register account\n0. Exit");
+            int option = readInt("Choose: ");
+            if (option == 0) return null;
+            if (option == 1) {
+                String email = readLine("Email: ").trim();
+                char[] password = readLine("Password: ").toCharArray();
+                Session session = AUTH.login(email, password);
+                java.util.Arrays.fill(password, '\0');
+                if (session != null) return session;
+                System.out.println("Invalid email or password.");
+            } else if (option == 2) {
+                try {
+                    String email = readLine("Email: ").trim();
+                    char[] password = readLine("Password (8+ characters): ").toCharArray();
+                    System.out.println("Role: 1. Student  2. Admin  3. Mentor");
+                    int roleChoice = readInt("Choose role: ");
+                    Role role = roleChoice == 1 ? Role.STUDENT : roleChoice == 2 ? Role.ADMIN : roleChoice == 3 ? Role.MENTOR : null;
+                    if (role == null) { java.util.Arrays.fill(password, '\0'); System.out.println("Invalid role."); continue; }
+                    Long studentId = null;
+                    if (role == Role.STUDENT) {
+                        Student student;
+                        try { student = STUDENTS.findByEmail(readLine("Existing student profile email: ").trim()); }
+                        catch (InvalidStudentException e) { throw new IllegalArgumentException(e.getMessage()); }
+                        if (student == null) { java.util.Arrays.fill(password, '\0'); System.out.println("Create the student profile first (menu requires staff account)."); continue; }
+                        studentId = student.getStudentId();
+                    }
+                    AUTH.register(email, password, role, studentId);
+                    java.util.Arrays.fill(password, '\0');
+                    System.out.println("Account created. Please log in.");
+                } catch (IllegalArgumentException | SQLException e) {
+                    System.out.println("Registration failed: " + e.getMessage());
+                }
+            } else System.out.println("Choose 0, 1, or 2.");
+        }
+    }
+
+    private static void printMenu(Session session) {
+        String actions = session.getRole() == Role.STUDENT
+                ? "1. My Profile\n2. My Subjects\n3. My Tasks\n4. My Projects\n5. My Assessments\n6. My Progress\n7. My Goals\n8. My Report\n9. Recommendations\n0. Exit"
+                : "1. Student Profiles\n2. Subjects\n3. Tasks\n4. Projects\n5. Assessments\n6. Progress\n7. Goals\n8. Reports\n9. Recommendations\n0. Exit";
+        System.out.println("\n===== SPEED =====\n" + actions);
+    }
+
+    private static void showStudentProfile(Session session) {
+        try {
+            List<Student> students = STUDENTS.getAllStudents();
+            for (Student student : students) if (student.getStudentId() == session.getStudentId()) { displayStudent(student); return; }
+            System.out.println("Linked student profile is unavailable.");
+        } catch (SQLException | InvalidStudentException e) { showDatabaseError(e); }
+    }
+
+    private static void showStudentProgress(SPEEDData data, Session session) {
+        try {
+            loadStudentAcademicData(data, session.getStudentId());
+            loadStudentProjects(data, session.getStudentId());
+            loadStudentAssessments(data, session.getStudentId());
+            loadStudentGoals(data, session.getStudentId());
+            showProgress(data, session);
+        } catch (SQLException | InvalidTaskException | InvalidMarksException e) { showDatabaseError(e); }
     }
 
     private static void manageStudents() {
@@ -146,8 +222,8 @@ public class Main {
         System.out.println("Database operation failed: " + error.getMessage());
     }
 
-    private static void manageSubjects(SPEEDData data) {
-        long studentId = selectStudentId();
+    private static void manageSubjects(SPEEDData data, Session session) {
+        long studentId = selectStudentId(session);
         if (studentId <= 0) return;
         try {
             loadStudentAcademicData(data, studentId);
@@ -207,8 +283,8 @@ public class Main {
         }
     }
 
-    private static void manageTasks(SPEEDData data) {
-        long studentId = selectStudentId();
+    private static void manageTasks(SPEEDData data, Session session) {
+        long studentId = selectStudentId(session);
         if (studentId <= 0) return;
         try {
             loadStudentAcademicData(data, studentId);
@@ -252,7 +328,8 @@ public class Main {
         }
     }
 
-    private static long selectStudentId() {
+    private static long selectStudentId(Session session) {
+        if (session.getRole() == Role.STUDENT) return session.getStudentId() == null ? -1 : session.getStudentId();
         try {
             List<Student> students = STUDENTS.getAllStudents();
             if (students.isEmpty()) {
@@ -375,8 +452,8 @@ public class Main {
         data.getGoals().addAll(GOALS.getForStudent(studentId));
     }
 
-    private static void manageProjects(SPEEDData data) {
-        long studentId = selectStudentId();
+    private static void manageProjects(SPEEDData data, Session session) {
+        long studentId = selectStudentId(session);
         if (studentId <= 0) return;
         try {
             loadStudentProjects(data, studentId);
@@ -421,8 +498,8 @@ public class Main {
         }
     }
 
-    private static void manageAssessments(SPEEDData data) {
-        long studentId = selectStudentId();
+    private static void manageAssessments(SPEEDData data, Session session) {
+        long studentId = selectStudentId(session);
         if (studentId <= 0) return;
         try {
             loadStudentAssessments(data, studentId);
@@ -468,14 +545,18 @@ public class Main {
         }
     }
 
-    private static void showProgress(SPEEDData data) {
+    private static void showProgress(SPEEDData data, Session session) {
+        if (session.getRole() == Role.STUDENT) {
+            try { loadStudentAcademicData(data, session.getStudentId()); loadStudentProjects(data, session.getStudentId()); }
+            catch (SQLException | InvalidTaskException e) { showDatabaseError(e); return; }
+        }
         System.out.println("\n===== PROGRESS ====="); for(Subject s:data.getSubjects()) System.out.printf("%-16s %.1f%%\n",s.getName(),PROGRESS.subjectProgress(s));
         System.out.printf("Task completion  %.1f%%\n",PROGRESS.taskCompletion(data.getTasks())); for(Project p:data.getProjects()) System.out.printf("%-16s %.1f%%\n",p.getName(),PROGRESS.projectProgress(p));
         System.out.printf("Overall          %.1f%%\n",PROGRESS.overallProgress(data));
     }
 
-    private static void manageGoals(SPEEDData data) {
-        long studentId = selectStudentId();
+    private static void manageGoals(SPEEDData data, Session session) {
+        long studentId = selectStudentId(session);
         if (studentId <= 0) return;
         try {
             loadStudentGoals(data, studentId);
@@ -528,10 +609,14 @@ public class Main {
             studentCount = -1;
         }
         String students = studentCount < 0 ? "Unavailable" : String.valueOf(studentCount);
-        System.out.println("\n===== SPEED REPORT =====\nStudents: "+students+" | Subjects: "+data.getSubjects().size()+"\nTasks: "+data.getTasks().size()+" | Projects: "+data.getProjects().size()+"\nAssessments: "+data.getAssessments().size()+" | Goals: "+data.getGoals().size()); showProgress(data);
+        System.out.println("\n===== SPEED REPORT =====\nStudents: "+students+" | Subjects: "+data.getSubjects().size()+"\nTasks: "+data.getTasks().size()+" | Projects: "+data.getProjects().size()+"\nAssessments: "+data.getAssessments().size()+" | Goals: "+data.getGoals().size());
     }
 
-    private static void showRecommendations(SPEEDData data) {
+    private static void showRecommendations(SPEEDData data, Session session) {
+        if (session.getRole() == Role.STUDENT) {
+            try { loadStudentAcademicData(data, session.getStudentId()); loadStudentProjects(data, session.getStudentId()); }
+            catch (SQLException | InvalidTaskException e) { showDatabaseError(e); return; }
+        }
         double overall=PROGRESS.overallProgress(data); System.out.printf("\nOverall progress: %.1f%%\n",overall); System.out.println(new StudyRecommendation(overall).generateRecommendation());
         for(Subject s:data.getSubjects()) if(PROGRESS.subjectProgress(s)<40) System.out.println(s.getName()+": Give this subject additional study time.");
     }
