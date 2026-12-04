@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>S.P.E.E.D. — Student Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#overview" aria-label="SPEED dashboard home">
+        <span class="brand-mark">S</span>
+        <span class="brand-copy"><strong>S.P.E.E.D.</strong><small>STUDENT PORTAL</small></span>
+      </a>
+      <div class="nav-label">WORKSPACE</div>
+      <nav class="primary-nav" aria-label="Main navigation">
+        <a class="nav-link active" href="#overview" data-section="overview"><span class="nav-icon">⌂</span>Overview</a>
+        <a class="nav-link" href="#students" data-section="students"><span class="nav-icon">▤</span>Students<span class="nav-count" id="navStudentCount">—</span></a>
+        <a class="nav-link" href="#tasks" data-section="tasks"><span class="nav-icon">✓</span>Tasks<span class="nav-count" id="navTaskCount">—</span></a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="connection-card">
+          <span class="connection-dot" id="connectionDot"></span>
+          <div><strong id="connectionTitle">Connecting</strong><small id="connectionSubtitle">Checking API status</small></div>
+        </div>
+        <div class="sidebar-foot">S.P.E.E.D. <span>•</span> Student management</div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
+        <div class="breadcrumbs"><span>Workspace</span><span class="crumb-separator">/</span><strong id="breadcrumbCurrent">Overview</strong></div>
+        <div class="topbar-right">
+          <span class="local-badge"><span></span>Local environment</span>
+          <div class="avatar avatar-user" aria-label="Student administrator">A</div>
+        </div>
+      </header>
+
+      <div class="page-wrap">
+        <section class="welcome-row" id="overview">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-line"></span>STUDENT MANAGEMENT</div>
+            <h1>Good morning, Admin <span class="wave">✦</span></h1>
+            <p class="subtitle">A clear view of your student community and academic profiles.</p>
+          </div>
+          <button class="button button-primary" id="addStudentButton" type="button"><span class="button-plus">＋</span> Add student</button>
+        </section>
+
+        <div class="notice" id="notice" role="status" aria-live="polite" hidden></div>
+        <div class="page-error" id="pageError" role="alert" hidden></div>
+
+        <section class="stats-grid" aria-label="Student statistics">
+          <article class="stat-card stat-card-main">
+            <div class="stat-top"><span class="stat-label">Total students</span><span class="stat-icon icon-blue">♧</span></div>
+            <div class="stat-value" id="totalStudents">—</div>
+            <div class="stat-foot"><span class="stat-live-dot"></span>Profiles in your directory</div>
+            <div class="stat-decoration"></div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span class="stat-label">Branches represented</span><span class="stat-icon icon-violet">⌘</span></div>
+            <div class="stat-value" id="branchCount">—</div>
+            <div class="stat-foot">Across the student community</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span class="stat-label">Academic years</span><span class="stat-icon icon-amber">▦</span></div>
+            <div class="stat-value" id="yearCount">—</div>
+            <div class="stat-foot">Currently represented</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span class="stat-label">API status</span><span class="stat-icon icon-green">⌁</span></div>
+            <div class="stat-value status-value" id="apiStatus">Checking</div>
+            <div class="stat-foot" id="apiStatusFoot">Connecting to local service</div>
+          </article>
+        </section>
+
+        <section class="directory-section" id="students" aria-labelledby="directoryTitle">
+          <div class="section-heading">
+            <div><div class="eyebrow">DIRECTORY</div><h2 id="directoryTitle">Student directory</h2><p>Browse and manage student profiles.</p></div>
+            <button class="button button-outline" id="refreshButton" type="button"><span class="refresh-icon">↻</span> Refresh</button>
+          </div>
+
+          <div class="directory-card">
+            <div class="directory-toolbar">
+              <div class="directory-title"><strong>All students</strong><span class="result-count" id="resultCount">Loading…</span></div>
+              <label class="search-box" for="studentSearch"><span class="search-icon">⌕</span><input type="search" id="studentSearch" placeholder="Search name or email*" autocomplete="off"><kbd>⌘ K</kbd></label>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>STUDENT</th><th>STUDENT ID</th><th>BRANCH</th><th>YEAR</th><th class="actions-heading">ACTIONS</th></tr></thead>
+                <tbody id="studentRows"><tr><td colspan="5"><div class="loading-state"><span class="spinner"></span>Loading student profiles…</div></td></tr></tbody>
+              </table>
+            </div>
+            <div class="directory-footer"><span id="footerCount">Loading student records</span><span>Email search needs email in the API profile response.</span></div>
+          </div>
+        </section>
+        <section class="tasks-section" id="tasks" aria-labelledby="tasksTitle">
+          <div class="section-heading">
+            <div><div class="eyebrow">TASK MANAGEMENT</div><h2 id="tasksTitle">Student tasks</h2><p>Plan and track tasks for an individual student.</p></div>
+            <button class="button button-primary" id="addTaskButton" type="button" disabled><span class="button-plus">＋</span> Add task</button>
+          </div>
+          <div class="tasks-card">
+            <div class="tasks-toolbar">
+              <label class="student-picker" for="taskStudentSelect"><span>STUDENT</span><select id="taskStudentSelect" aria-label="Select a student"><option value="">Select a student to view tasks</option></select></label>
+              <button class="button button-outline" id="refreshTasksButton" type="button" disabled><span class="refresh-icon">↻</span> Refresh tasks</button>
+            </div>
+            <div class="tasks-summary"><strong id="taskListTitle">Tasks</strong><span class="result-count" id="taskResultCount">Choose a student</span></div>
+            <div class="task-list" id="taskRows" aria-live="polite"><div class="task-empty"><span class="task-empty-icon">✓</span><strong>Select a student</strong><span>Choose a student above to load their task list.</span></div></div>
+            <div class="directory-footer"><span id="taskFooter">Tasks are stored with the selected student.</span><span>Synced from SPEED API</span></div>
+          </div>
+        </section>
+        <footer class="page-footer"><span>© 2026 S.P.E.E.D.</span><span>Smart Personalized Engineering Education &amp; Development</span></footer>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="student-dialog" id="studentDialog" aria-labelledby="dialogTitle">
+    <div class="dialog-header"><div><div class="eyebrow" id="dialogEyebrow">STUDENT PROFILE</div><h2 id="dialogTitle">Student profile</h2></div><button class="icon-button" id="closeDialogButton" type="button" aria-label="Close">×</button></div>
+    <div id="profileView" class="profile-view"></div>
+    <form id="studentForm" class="student-form" hidden>
+      <label>Full name<input name="name" required maxlength="120" placeholder="e.g. Aanya Sharma"></label>
+      <label>Email address<input name="email" type="email" required maxlength="255" placeholder="name@college.edu"><small class="field-hint" id="emailHint">Used for student contact and duplicate checking.</small></label>
+      <div class="form-grid">
+        <label>Branch<select name="branch" required><option value="">Select branch</option><option>AIDS</option><option>CSE</option><option>ISE</option><option>ECE</option><option>EEE</option><option>MECH</option></select></label>
+        <label>Academic year<select name="academicYear" required><option value="">Select year</option><option value="1">Year 1</option><option value="2">Year 2</option><option value="3">Year 3</option><option value="4">Year 4</option></select></label>
+      </div>
+      <div class="form-error" id="formError" role="alert" hidden></div>
+      <div class="dialog-actions"><button class="button button-outline" id="cancelFormButton" type="button">Cancel</button><button class="button button-primary" id="saveStudentButton" type="submit">Save student</button></div>
+    </form>
+    <div class="dialog-loading" id="dialogLoading"><span class="spinner"></span><span>Loading profile…</span></div>
+    <div class="profile-actions" id="profileActions" hidden><button class="button button-outline" id="editFromProfileButton" type="button">Edit profile</button></div>
+  </dialog>
+  <dialog class="student-dialog task-dialog" id="taskDialog" aria-labelledby="taskDialogTitle">
+    <div class="dialog-header"><div><div class="eyebrow" id="taskDialogEyebrow">TASK DETAILS</div><h2 id="taskDialogTitle">Add task</h2></div><button class="icon-button" id="closeTaskDialogButton" type="button" aria-label="Close">×</button></div>
+    <form id="taskForm" class="student-form">
+      <label>Task title<input name="title" required maxlength="255" placeholder="e.g. Review data structures notes"></label>
+      <label class="task-completed-field" id="taskCompletedField"><span>Completion status</span><span class="checkbox-row"><input name="completed" type="checkbox"><span>Mark as completed</span></span></label>
+      <div class="form-error" id="taskFormError" role="alert" hidden></div>
+      <div class="dialog-actions"><button class="button button-outline" id="cancelTaskButton" type="button">Cancel</button><button class="button button-primary" id="saveTaskButton" type="submit">Add task</button></div>
+    </form>
+  </dialog>
+  <div class="sidebar-scrim" id="sidebarScrim"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

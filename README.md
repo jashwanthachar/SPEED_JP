@@ -15,10 +15,10 @@ S.P.E.E.D. is a Java console application for organizing student profiles, subjec
 
 ## Compile and run
 
-From the project folder:
+Requires Java 25 LTS (JDK). From the project folder:
 
 ```bash
-javac -d bin src/speed/*/*.java
+javac --release 25 -d bin src/speed/*/*.java
 java -cp "bin;lib/mysql-connector-j-26.10.0.jar" speed.app.Main
 ```
 
