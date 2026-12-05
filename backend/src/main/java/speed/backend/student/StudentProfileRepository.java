@@ -71,7 +71,7 @@ public class StudentProfileRepository {
     }
 
     public long insert(String name, String email, String branch, int academicYear) {
-        return jdbcTemplate.execute((org.springframework.jdbc.core.ConnectionCallback<Long>) connection -> {
+        Long studentId = jdbcTemplate.execute((org.springframework.jdbc.core.ConnectionCallback<Long>) connection -> {
             try (var statement = connection.prepareStatement(INSERT_SQL,
                     java.sql.Statement.RETURN_GENERATED_KEYS)) {
                 statement.setString(1, name);
@@ -87,6 +87,10 @@ public class StudentProfileRepository {
                 }
             }
         });
+        if (studentId == null) {
+            throw new IllegalStateException("Insert completed without returning a student_id.");
+        }
+        return studentId;
     }
 
     public boolean update(long studentId, String name, String email, String branch, int academicYear) {
