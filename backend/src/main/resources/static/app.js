@@ -1,4 +1,4 @@
-import { studentApi, taskApi } from "./api.js";
+import { analyticsApi, studentApi, taskApi } from "./api.js";
 
 const elements = Object.fromEntries([
   "studentRows", "studentSearch", "resultCount", "footerCount", "totalStudents", "branchCount", "yearCount",
@@ -10,6 +10,8 @@ const elements = Object.fromEntries([
   "navTaskCount", "taskStudentSelect", "taskRows", "taskResultCount", "taskFooter", "taskListTitle",
   "addTaskButton", "refreshTasksButton", "taskDialog", "taskDialogTitle", "taskDialogEyebrow", "taskForm",
   "taskCompletedField", "taskFormError", "saveTaskButton", "closeTaskDialogButton", "cancelTaskButton",
+  "refreshAnalyticsButton", "analyticsState", "analyticsContent", "analyticsStudents", "analyticsTasks",
+  "analyticsCompleted", "analyticsPending", "analyticsPercentage", "branchChart", "yearChart", "progressRows",
 ].map((id) => [id, document.getElementById(id)]));
 
 let students = [];
@@ -18,6 +20,7 @@ let selectedTaskStudentId = "";
 let editingTaskId = null;
 let currentProfile = null;
 let dialogMode = "view";
+let analyticsLoaded = false;
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (char) => ({
@@ -42,6 +45,54 @@ function renderStats() {
   elements.branchCount.textContent = String(branches.size);
   elements.yearCount.textContent = String(years.size);
   elements.navStudentCount.textContent = String(students.length);
+}
+
+function renderDistribution(container, entries) {
+  if (!entries.length) {
+    container.innerHTML = '<div class="analytics-empty">No student records to chart yet.</div>';
+    return;
+  }
+  const max = Math.max(1, ...entries.map((entry) => Number(entry.studentCount) || 0));
+  container.innerHTML = entries.map((entry) => {
+    const value = Number(entry.studentCount) || 0;
+    return `<div class="chart-row"><div class="chart-label"><span>${escapeHtml(entry.label)}</span><strong>${value}</strong></div><div class="chart-track"><span style="width:${Math.max(0, value / max * 100)}%"></span></div></div>`;
+  }).join("");
+}
+
+function renderAnalytics(data) {
+  elements.analyticsStudents.textContent = String(data.totalStudents ?? 0);
+  elements.analyticsTasks.textContent = String(data.totalTasks ?? 0);
+  elements.analyticsCompleted.textContent = String(data.completedTasks ?? 0);
+  elements.analyticsPending.textContent = String(data.pendingTasks ?? 0);
+  elements.analyticsPercentage.textContent = `${Number(data.completionPercentage ?? 0).toFixed(1)}%`;
+  renderDistribution(elements.branchChart, data.branchDistribution ?? []);
+  renderDistribution(elements.yearChart, data.academicYearDistribution ?? []);
+  const progress = data.studentTaskProgress ?? [];
+  elements.progressRows.innerHTML = progress.length ? progress.map((student) => `
+    <tr><td><div class="progress-student"><strong>${escapeHtml(student.studentName)}</strong><small>#${escapeHtml(student.studentId)}</small></div></td>
+      <td>${Number(student.totalTasks) || 0}</td><td>${Number(student.completedTasks) || 0}</td><td>${Number(student.pendingTasks) || 0}</td></tr>`).join("")
+    : '<tr><td colspan="4"><div class="analytics-empty">No students yet. Add students to see task progress.</div></td></tr>';
+  elements.analyticsState.hidden = true;
+  elements.analyticsContent.hidden = false;
+  analyticsLoaded = true;
+}
+
+async function loadAnalytics() {
+  elements.refreshAnalyticsButton.disabled = true;
+  elements.analyticsState.className = "analytics-state";
+  elements.analyticsState.innerHTML = '<span class="spinner"></span>Loading analytics…';
+  elements.analyticsState.hidden = false;
+  if (!analyticsLoaded) elements.analyticsContent.hidden = true;
+  try {
+    const result = await analyticsApi.overview();
+    if (!result || typeof result !== "object") throw new Error("The analytics API returned an unexpected response.");
+    renderAnalytics(result);
+  } catch (error) {
+    elements.analyticsState.className = "analytics-state analytics-state-error";
+    elements.analyticsState.innerHTML = `<strong>Analytics could not be loaded</strong><span>${escapeHtml(error.message)}</span>`;
+  } finally {
+    elements.refreshAnalyticsButton.disabled = false;
+  }
 }
 
 function populateTaskStudents() {
@@ -138,6 +189,7 @@ async function loadTasks() {
     if (studentId !== selectedTaskStudentId) return false;
     tasks = result;
     renderTasks();
+    loadAnalytics();
     return true;
   } catch (error) {
     if (studentId !== selectedTaskStudentId) return false;
@@ -298,7 +350,8 @@ document.querySelectorAll(".nav-link").forEach((link) => link.addEventListener("
   document.querySelectorAll(".nav-link").forEach((item) => item.classList.remove("active"));
   link.classList.add("active");
   elements.breadcrumbCurrent.textContent = link.dataset.section === "students" ? "Students"
-    : link.dataset.section === "tasks" ? "Tasks" : "Overview";
+    : link.dataset.section === "tasks" ? "Tasks" : link.dataset.section === "analytics" ? "Analytics" : "Overview";
+  if (link.dataset.section === "analytics") loadAnalytics();
   elements.sidebar.classList.remove("sidebar-open");
   elements.sidebarScrim.classList.remove("scrim-visible");
 }));
@@ -345,6 +398,7 @@ elements.taskStudentSelect.addEventListener("change", () => {
   tasks = [];
   loadTasks();
 });
+elements.refreshAnalyticsButton.addEventListener("click", loadAnalytics);
 elements.addTaskButton.addEventListener("click", () => showTaskDialog("create"));
 elements.refreshTasksButton.addEventListener("click", () => loadTasks());
 elements.closeTaskDialogButton.addEventListener("click", closeTaskDialog);
@@ -375,6 +429,7 @@ elements.taskRows.addEventListener("click", async (event) => {
     if (action === "complete") await taskApi.complete(selectedTaskStudentId, task.taskId);
     if (action === "delete") await taskApi.delete(selectedTaskStudentId, task.taskId);
     await loadTasks();
+    await loadAnalytics();
     showNotice(action === "complete" ? "Task marked complete." : "Task deleted.");
   } catch (error) {
     button.disabled = false;
@@ -406,6 +461,7 @@ elements.taskForm.addEventListener("submit", async (event) => {
     const wasCreate = editingTaskId === null;
     closeTaskDialog();
     await loadTasks();
+    await loadAnalytics();
     showNotice(wasCreate ? "Task added successfully." : "Task updated successfully.");
   } catch (error) {
     elements.taskFormError.textContent = error.message;

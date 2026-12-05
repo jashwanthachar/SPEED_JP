@@ -70,3 +70,7 @@ export const taskApi = {
     method: "DELETE",
   }),
 };
+
+export const analyticsApi = {
+  overview: () => request("/api/analytics/overview"),
+};

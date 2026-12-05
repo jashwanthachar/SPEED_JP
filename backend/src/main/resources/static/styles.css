@@ -132,6 +132,32 @@ td { height: 67px; padding: 8px 20px; border-top: 1px solid #f0f2f6; color: #606
 .more-button:hover { color: #465b9b; background: #f3f5fa; }
 .directory-footer { min-height: 41px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 20px; border-top: 1px solid #edf0f5; color: #a0a8b5; font-size: 9px; }
 .tasks-section { margin-top: 39px; }
+.analytics-section { margin-top: 39px; scroll-margin-top: 24px; }
+.analytics-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 13px; margin-bottom: 16px; }
+.analytics-stats .stat-card { min-height: 120px; }
+.icon-cyan { color: #278ba2; background: #e2f5f8; }
+.analytics-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+.analytics-card { min-width: 0; padding: 19px 20px; background: #fff; border: 1px solid #e9edf4; border-radius: 12px; box-shadow: var(--shadow); }
+.analytics-card h3 { margin-bottom: 18px; color: #344057; font: 700 12px Manrope, sans-serif; }
+.chart-bars { display: grid; gap: 14px; }
+.chart-row { display: grid; gap: 7px; }
+.chart-label { display: flex; justify-content: space-between; gap: 10px; color: #707c91; font-size: 10px; }
+.chart-label strong { color: #45536b; }
+.chart-track { height: 8px; overflow: hidden; border-radius: 8px; background: #f0f2f7; }
+.chart-track span { display: block; height: 100%; min-width: 0; border-radius: inherit; background: linear-gradient(90deg, #5876eb, #8a9af2); }
+.chart-row:nth-child(3n + 2) .chart-track span { background: linear-gradient(90deg, #48ae91, #83d2b4); }
+.chart-row:nth-child(3n) .chart-track span { background: linear-gradient(90deg, #a17bd2, #c2a8e7); }
+.analytics-progress { grid-column: 1 / -1; padding: 19px 0 0; overflow: hidden; }
+.analytics-progress h3 { padding: 0 20px; }
+.analytics-progress th, .analytics-progress td { padding-left: 20px; padding-right: 20px; }
+.progress-student { display: grid; gap: 4px; }
+.progress-student strong { color: #344057; font-size: 10px; }
+.progress-student small { color: #9aa3b2; font-size: 9px; }
+.analytics-state { min-height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #929caf; font-size: 11px; text-align: center; }
+.analytics-state-error { color: #a64147; }
+.analytics-state-error span { max-width: 480px; color: #9b6670; line-height: 1.5; }
+.analytics-empty { padding: 22px 12px; color: #929caf; font-size: 10px; text-align: center; white-space: normal; }
+.analytics-content[hidden], #analyticsContent[hidden] { display: none; }
 .tasks-card { overflow: hidden; background: #fff; border: 1px solid #e9edf4; border-radius: 12px; box-shadow: var(--shadow); }
 .tasks-toolbar { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 13px 20px; border-bottom: 1px solid #edf0f5; }
 .student-picker { min-width: min(100%, 330px); display: grid; gap: 6px; color: #929caf; font-size: 8px; font-weight: 700; letter-spacing: 1px; }
@@ -215,6 +241,7 @@ td { height: 67px; padding: 8px 20px; border-top: 1px solid #f0f2f6; color: #606
   .topbar { padding: 0 27px; }
   .page-wrap { padding: 32px 27px 22px; }
   .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .analytics-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 700px) {
   .sidebar { width: 250px; transform: translateX(-102%); transition: transform .2s ease; box-shadow: 8px 0 25px #17203313; }
@@ -233,6 +260,13 @@ td { height: 67px; padding: 8px 20px; border-top: 1px solid #f0f2f6; color: #606
   h1 { font-size: 24px; }
   .subtitle { max-width: 300px; line-height: 1.5; }
   .stats-grid { gap: 10px; margin-bottom: 28px; }
+  .analytics-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .analytics-grid { grid-template-columns: 1fr; }
+  .analytics-progress { grid-column: auto; }
+  .analytics-progress th, .analytics-progress td { padding-left: 11px; padding-right: 11px; }
+  .analytics-card { padding: 16px 14px; }
+  .analytics-progress { padding: 16px 0 0; }
+  .analytics-progress h3 { padding: 0 14px; }
   .stat-card { min-height: 120px; padding: 14px 13px; }
   .stat-label { max-width: 115px; font-size: 10px; line-height: 1.4; }
   .stat-icon { width: 26px; height: 26px; }

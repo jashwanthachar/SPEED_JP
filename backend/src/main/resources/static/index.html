@@ -22,6 +22,7 @@
         <a class="nav-link active" href="#overview" data-section="overview"><span class="nav-icon">⌂</span>Overview</a>
         <a class="nav-link" href="#students" data-section="students"><span class="nav-icon">▤</span>Students<span class="nav-count" id="navStudentCount">—</span></a>
         <a class="nav-link" href="#tasks" data-section="tasks"><span class="nav-icon">✓</span>Tasks<span class="nav-count" id="navTaskCount">—</span></a>
+        <a class="nav-link" href="#analytics" data-section="analytics"><span class="nav-icon">▥</span>Analytics</a>
       </nav>
       <div class="sidebar-bottom">
         <div class="connection-card">
@@ -112,6 +113,27 @@
             <div class="tasks-summary"><strong id="taskListTitle">Tasks</strong><span class="result-count" id="taskResultCount">Choose a student</span></div>
             <div class="task-list" id="taskRows" aria-live="polite"><div class="task-empty"><span class="task-empty-icon">✓</span><strong>Select a student</strong><span>Choose a student above to load their task list.</span></div></div>
             <div class="directory-footer"><span id="taskFooter">Tasks are stored with the selected student.</span><span>Synced from SPEED API</span></div>
+          </div>
+        </section>
+        <section class="analytics-section" id="analytics" aria-labelledby="analyticsTitle">
+          <div class="section-heading">
+            <div><div class="eyebrow">DATA INSIGHTS</div><h2 id="analyticsTitle">Analytics overview</h2><p>Live student and task metrics from your database.</p></div>
+            <button class="button button-outline" id="refreshAnalyticsButton" type="button"><span class="refresh-icon">↻</span> Refresh analytics</button>
+          </div>
+          <div id="analyticsState" class="analytics-state" aria-live="polite"><span class="spinner"></span>Loading analytics…</div>
+          <div id="analyticsContent" hidden>
+            <div class="analytics-stats">
+              <article class="stat-card"><div class="stat-top"><span class="stat-label">Total students</span><span class="stat-icon icon-blue">♧</span></div><div class="stat-value" id="analyticsStudents">0</div><div class="stat-foot">Student profiles</div></article>
+              <article class="stat-card"><div class="stat-top"><span class="stat-label">Total tasks</span><span class="stat-icon icon-violet">✓</span></div><div class="stat-value" id="analyticsTasks">0</div><div class="stat-foot">Across all students</div></article>
+              <article class="stat-card"><div class="stat-top"><span class="stat-label">Completed tasks</span><span class="stat-icon icon-green">✓</span></div><div class="stat-value" id="analyticsCompleted">0</div><div class="stat-foot">Marked complete</div></article>
+              <article class="stat-card"><div class="stat-top"><span class="stat-label">Pending tasks</span><span class="stat-icon icon-amber">◷</span></div><div class="stat-value" id="analyticsPending">0</div><div class="stat-foot">Still in progress</div></article>
+              <article class="stat-card completion-card"><div class="stat-top"><span class="stat-label">Task completion</span><span class="stat-icon icon-cyan">%</span></div><div class="stat-value" id="analyticsPercentage">0%</div><div class="stat-foot">Completed tasks as a share of all tasks</div></article>
+            </div>
+            <div class="analytics-grid">
+              <article class="analytics-card"><h3>Students by branch</h3><div class="chart-bars" id="branchChart"></div></article>
+              <article class="analytics-card"><h3>Students by academic year</h3><div class="chart-bars" id="yearChart"></div></article>
+              <article class="analytics-card analytics-progress"><h3>Student task progress</h3><div class="table-scroll"><table><thead><tr><th>STUDENT</th><th>TOTAL</th><th>COMPLETED</th><th>PENDING</th></tr></thead><tbody id="progressRows"></tbody></table></div></article>
+            </div>
           </div>
         </section>
         <footer class="page-footer"><span>© 2026 S.P.E.E.D.</span><span>Smart Personalized Engineering Education &amp; Development</span></footer>

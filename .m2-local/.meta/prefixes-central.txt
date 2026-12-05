@@ -581,6 +581,7 @@
 /com/akeshmiri
 /com/akexorcist
 /com/akeyless-security
+/com/akhil
 /com/akiban
 /com/akijoey
 /com/akilisha
@@ -1000,6 +1001,7 @@
 /com/appoptics
 /com/apporiented
 /com/approllout
+/com/approok
 /com/approvaltests
 /com/approveapi
 /com/appsamurai
@@ -2395,6 +2397,7 @@
 /com/ciicgat
 /com/cikup
 /com/cinchapi
+/com/cindersocket
 /com/cinetpay
 /com/cinnober
 /com/circle
@@ -3291,6 +3294,7 @@
 /com/desarrollodroide
 /com/descope
 /com/designisdead
+/com/deskshuttle
 /com/desktopaccountingapi
 /com/deskwoot
 /com/desmondtzq
@@ -4202,6 +4206,7 @@
 /com/eyousefi
 /com/ezhiyang
 /com/ezible
+/com/ezicomment
 /com/ezmax
 /com/ezoic
 /com/ezoky
@@ -10607,6 +10612,7 @@
 /com/rindap
 /com/ringbufferlab
 /com/ringcentral
+/com/ringwillow
 /com/rinkot
 /com/rioarj
 /com/ripplargames
@@ -11803,6 +11809,7 @@
 /com/sprinthive
 /com/sproutigy
 /com/sproutsocial
+/com/sproxil
 /com/spruceid
 /com/spruenker
 /com/sprylab
@@ -15636,6 +15643,7 @@
 /io/estatico
 /io/esticade
 /io/etcd
+/io/ethn
 /io/etrace
 /io/euhedral-execution
 /io/evanwong
@@ -19618,6 +19626,7 @@
 /org/ak80
 /org/akashihi
 /org/akhikhl
+/org/akhilone
 /org/akka-js
 /org/aksw
 /org/aktin
@@ -20401,6 +20410,7 @@
 /org/datayoo
 /org/datoin
 /org/daverog
+/org/daviante
 /org/davidbild
 /org/daxprotocol
 /org/db2code
@@ -22208,6 +22218,7 @@
 /org/mcemperor
 /org/mcp-java
 /org/mcpjava
+/org/mcpk
 /org/mcraig
 /org/mdedetrich
 /org/mdkt
